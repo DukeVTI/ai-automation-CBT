@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NextGen Africa — AI Automation Assessment</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F7F5F0;
+  --card:#FFFFFF;
+  --ink:#0D2B1A;
+  --ink2:#2D5A3D;
+  --accent:#D4920A;
+  --accent-light:#FFF3CD;
+  --green:#16A34A;
+  --red:#DC2626;
+  --border:#E5E0D5;
+  --muted:#7A8B7F;
+  --radius:14px;
+  --shadow:0 4px 24px rgba(13,43,26,.08);
+}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;line-height:1.6}
+.screen{display:none}
+.screen.active{display:flex;flex-direction:column;min-height:100vh}
+
+/* ── HEADER ── */
+.hdr{
+  background:var(--ink);color:#fff;
+  padding:14px 24px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;
+  border-bottom:3px solid var(--accent);
+}
+.logo{font-family:'DM Serif Display',serif;font-size:20px;letter-spacing:.5px}
+.logo em{color:var(--accent);font-style:normal}
+.timer-pill{
+  background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.2);
+  border-radius:30px;padding:6px 16px;
+  font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;
+  display:flex;align-items:center;gap:6px;
+}
+.timer-pill svg{opacity:.7}
+.timer-pill.warn{background:rgba(220,38,38,.25);border-color:rgba(220,38,38,.4);color:#FCA5A5}
+
+/* ── PROGRESS ── */
+.prog-wrap{height:5px;background:rgba(0,0,0,.08);position:sticky;top:54px;z-index:99}
+.prog-bar{height:100%;background:linear-gradient(90deg,var(--accent),#E07B12);transition:width .4s ease}
+
+/* ═══════════════════════════════════════
+   START SCREEN
+═══════════════════════════════════════ */
+#ss{
+  align-items:center;justify-content:center;padding:40px 20px;
+  background:linear-gradient(145deg,#0D2B1A 0%,#1A4731 60%,#0D2B1A 100%);
+  min-height:100vh;
+}
+.start-card{
+  background:#fff;border-radius:24px;padding:44px 40px;
+  max-width:480px;width:100%;
+  box-shadow:0 32px 80px rgba(0,0,0,.4);
+  position:relative;overflow:hidden;
+}
+.start-card::before{
+  content:'';position:absolute;top:-60px;right:-60px;
+  width:200px;height:200px;border-radius:50%;
+  background:radial-gradient(circle,#FFF3CD 0%,transparent 70%);
+  opacity:.6;
+}
+.cohort-tag{
+  display:inline-block;
+  background:var(--ink);color:var(--accent);
+  font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;
+  padding:4px 12px;border-radius:20px;margin-bottom:20px;
+}
+.start-title{font-family:'DM Serif Display',serif;font-size:32px;color:var(--ink);line-height:1.15;margin-bottom:6px}
+.start-sub{color:var(--muted);font-size:14px;margin-bottom:28px}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:28px}
+.chip{background:var(--bg);border-radius:12px;padding:14px 10px;text-align:center}
+.chip .v{font-size:22px;font-weight:800;color:var(--ink)}
+.chip .l{font-size:11px;color:var(--muted);margin-top:2px}
+.field{margin-bottom:20px}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:7px}
+.field input{
+  width:100%;border:2px solid var(--border);border-radius:10px;
+  padding:13px 16px;font-size:15px;font-family:'Plus Jakarta Sans',sans-serif;
+  color:var(--ink);outline:none;transition:border-color .2s;background:#fff;
+}
+.field input:focus{border-color:var(--accent)}
+.field input.err{border-color:var(--red)}
+.btn-start{
+  width:100%;padding:15px;border-radius:12px;
+  background:var(--ink);color:#fff;font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:15px;font-weight:700;border:none;cursor:pointer;
+  transition:transform .15s,box-shadow .15s;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn-start:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(13,43,26,.3)}
+.start-note{font-size:12px;color:var(--muted);text-align:center;margin-top:14px}
+
+/* ═══════════════════════════════════════
+   QUIZ SCREEN
+═══════════════════════════════════════ */
+#qs{background:var(--bg)}
+.quiz-body{flex:1;display:flex;flex-direction:column;align-items:center;padding:24px 16px 110px}
+.q-meta{
+  width:100%;max-width:700px;
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:14px;
+}
+.sec-tag{
+  background:var(--ink);color:var(--accent);
+  font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;
+  padding:4px 12px;border-radius:20px;
+}
+.q-num{font-size:13px;font-weight:600;color:var(--muted)}
+
+.q-card{
+  background:var(--card);border-radius:var(--radius);
+  padding:30px 28px;width:100%;max-width:700px;
+  box-shadow:var(--shadow);border:1px solid var(--border);
+  margin-bottom:12px;
+}
+.q-text{font-size:17px;font-weight:700;color:var(--ink);margin-bottom:24px;line-height:1.5}
+
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{
+  display:flex;align-items:flex-start;gap:14px;
+  padding:14px 16px;border:2px solid var(--border);
+  border-radius:10px;cursor:pointer;background:#fff;
+  transition:border-color .15s,background .15s;
+}
+.opt:hover{border-color:#B8860B;background:#FFFBEE}
+.opt.sel{border-color:var(--ink);background:#F0F5F0}
+.opt-ltr{
+  min-width:30px;height:30px;border-radius:50%;
+  background:var(--bg);display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:800;color:var(--muted);flex-shrink:0;
+  transition:background .15s,color .15s;
+}
+.opt.sel .opt-ltr{background:var(--ink);color:var(--accent)}
+.opt-txt{font-size:14px;color:var(--ink);line-height:1.45;padding-top:3px}
+
+.q-actions{width:100%;max-width:700px;display:flex;justify-content:flex-end;margin-bottom:16px}
+.flag-btn{
+  background:none;border:1.5px solid var(--border);border-radius:8px;
+  padding:6px 14px;font-size:12px;font-weight:600;color:var(--muted);
+  cursor:pointer;display:flex;align-items:center;gap:5px;
+  font-family:'Plus Jakarta Sans',sans-serif;transition:all .15s;
+}
+.flag-btn:hover{border-color:#F97316;color:#F97316}
+.flag-btn.on{border-color:#F97316;color:#F97316;background:#FFF7ED}
+
+/* Mini dots */
+.dots-wrap{width:100%;max-width:700px}
+.dots{display:flex;flex-wrap:wrap;gap:5px}
+.dot{width:11px;height:11px;border-radius:50%;background:var(--border);cursor:pointer;transition:all .15s}
+.dot.ans{background:var(--ink2)}
+.dot.cur{background:var(--accent);transform:scale(1.4)}
+.dot.flg{background:#F97316}
+
+/* Bottom nav */
+.quiz-nav{
+  position:fixed;bottom:0;left:0;right:0;
+  background:#fff;border-top:1px solid var(--border);
+  padding:12px 20px;display:flex;align-items:center;gap:10px;z-index:80;
+}
+.nav-btn{
+  padding:11px 22px;border-radius:10px;font-size:14px;font-weight:700;
+  border:2px solid var(--border);background:#fff;cursor:pointer;
+  color:var(--ink);font-family:'Plus Jakarta Sans',sans-serif;
+  transition:all .15s;
+}
+.nav-btn:hover:not(:disabled){border-color:var(--ink);background:var(--bg)}
+.nav-btn:disabled{opacity:.35;cursor:not-allowed}
+.nav-btn.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+.nav-btn.dark:hover{background:#1A3D28}
+.nav-btn.submit{background:#16A34A;color:#fff;border-color:#16A34A;margin:0 auto}
+.nav-btn.submit:hover{background:#15803D}
+
+/* ═══════════════════════════════════════
+   RESULTS SCREEN
+═══════════════════════════════════════ */
+#rs{background:var(--bg);align-items:center;padding:40px 20px}
+.res-card{
+  background:#fff;border-radius:24px;padding:40px;
+  max-width:580px;width:100%;
+  box-shadow:var(--shadow);border:1px solid var(--border);
+}
+.score-ring{
+  width:148px;height:148px;border-radius:50%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  margin:0 auto 20px;font-weight:800;
+}
+.score-ring.pass{background:linear-gradient(135deg,#16A34A,#15803D);color:#fff}
+.score-ring.fail{background:linear-gradient(135deg,#DC2626,#B91C1C);color:#fff}
+.score-ring .pct{font-size:38px;font-family:'DM Serif Display',serif;line-height:1}
+.score-ring .lbl{font-size:11px;opacity:.8;margin-top:2px}
+.res-name{font-family:'DM Serif Display',serif;font-size:22px;text-align:center;margin-bottom:4px}
+.res-sub{text-align:center;font-size:14px;color:var(--muted);margin-bottom:28px}
+.res-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px}
+.res-stat{background:var(--bg);border-radius:12px;padding:16px;text-align:center}
+.res-stat .n{font-size:26px;font-weight:800;color:var(--ink);font-family:'DM Serif Display',serif}
+.res-stat .l{font-size:11px;color:var(--muted);margin-top:2px}
+.sec-breakdown h3{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:14px}
+.sec-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.sec-name{flex:1;font-size:12px;color:var(--ink);font-weight:500}
+.sec-bar-bg{flex:2;background:var(--border);border-radius:10px;height:7px}
+.sec-bar-fill{height:100%;border-radius:10px;transition:width .6s ease}
+.sec-sc{min-width:44px;text-align:right;font-size:12px;font-weight:700;color:var(--ink)}
+.res-btns{display:flex;flex-direction:column;gap:10px;margin-top:24px}
+.btn-rev{
+  width:100%;padding:14px;border-radius:12px;font-size:15px;font-weight:700;
+  background:var(--ink);color:#fff;border:none;cursor:pointer;
+  font-family:'Plus Jakarta Sans',sans-serif;transition:all .15s;
+}
+.btn-rev:hover{background:#1A3D28}
+.btn-retake{
+  width:100%;padding:13px;border-radius:12px;font-size:14px;font-weight:600;
+  background:none;color:var(--ink);border:2px solid var(--border);cursor:pointer;
+  font-family:'Plus Jakarta Sans',sans-serif;transition:all .15s;
+}
+.btn-retake:hover{border-color:var(--ink)}
+
+/* ═══════════════════════════════════════
+   REVIEW SCREEN
+═══════════════════════════════════════ */
+#rev{background:var(--bg)}
+.rev-hdr{
+  background:var(--ink);color:#fff;
+  padding:18px 24px;display:flex;align-items:center;gap:14px;
+}
+.rev-hdr h2{font-family:'DM Serif Display',serif;font-size:20px}
+.rev-sc{margin-left:auto;background:var(--accent);color:var(--ink);font-weight:800;padding:6px 16px;border-radius:20px;font-size:13px}
+.back-btn{background:rgba(255,255,255,.12);border:none;color:#fff;padding:7px 14px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;font-family:'Plus Jakarta Sans',sans-serif}
+.rev-body{padding:20px 16px 40px;max-width:780px;margin:0 auto}
+.filter-row{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.ftab{
+  padding:7px 16px;border-radius:20px;font-size:12px;font-weight:700;
+  border:2px solid var(--border);background:#fff;cursor:pointer;
+  color:var(--muted);font-family:'Plus Jakarta Sans',sans-serif;transition:all .15s;
+}
+.ftab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sec-div{
+  font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;
+  color:var(--muted);padding:16px 0 8px;border-bottom:1px solid var(--border);margin-bottom:12px;
+}
+.rev-q{background:#fff;border-radius:12px;margin-bottom:12px;overflow:hidden;border:1px solid var(--border);box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.rev-q-top{padding:16px 20px;display:flex;align-items:flex-start;gap:12px}
+.rstatus{min-width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0}
+.rstatus.ok{background:#DCFCE7;color:#166534}
+.rstatus.bad{background:#FEE2E2;color:#991B1B}
+.rstatus.skip{background:var(--border);color:var(--muted)}
+.rev-q-meta{font-size:11px;color:var(--muted);margin-bottom:3px}
+.rev-q-txt{font-size:14px;font-weight:700;color:var(--ink);line-height:1.45}
+.rev-opts{padding:0 20px 14px;display:flex;flex-direction:column;gap:7px}
+.ropt{padding:9px 14px;border-radius:8px;font-size:13px;display:flex;gap:10px;border:1.5px solid transparent}
+.ropt.ok{background:#DCFCE7;border-color:#16A34A;color:#166534}
+.ropt.bad{background:#FEE2E2;border-color:#DC2626;color:#991B1B}
+.ropt.neutral{background:var(--bg);color:var(--muted)}
+.ropt .rl{font-weight:800;min-width:18px}
+.rev-explain{margin:0 20px 16px;padding:12px 16px;background:#FFFBEE;border-left:3px solid var(--accent);border-radius:0 8px 8px 0;font-size:12px;color:#854D0E;line-height:1.6}
+.exp-lbl{font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#A16207;margin-bottom:4px}
+
+/* ── CUSTOM MODAL ── */
+.modal-overlay{
+  display:none;position:fixed;inset:0;z-index:999;
+  background:rgba(13,43,26,.6);backdrop-filter:blur(4px);
+  align-items:center;justify-content:center;padding:20px;
+}
+.modal-overlay.open{display:flex;}
+.modal-box{
+  background:#fff;border-radius:20px;padding:36px 32px;
+  max-width:380px;width:100%;
+  box-shadow:0 24px 60px rgba(0,0,0,.35);
+  text-align:center;animation:popIn .2s ease;
+}
+@keyframes popIn{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-icon{font-size:38px;margin-bottom:12px}
+.modal-title{font-family:'DM Serif Display',serif;font-size:22px;color:var(--ink);margin-bottom:8px}
+.modal-msg{font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:28px}
+.modal-btns{display:flex;flex-direction:column;gap:10px}
+.modal-confirm{
+  padding:14px;border-radius:12px;font-size:15px;font-weight:700;
+  background:var(--green);color:#fff;border:none;cursor:pointer;
+  font-family:'Plus Jakarta Sans',sans-serif;transition:background .15s;
+}
+.modal-confirm:hover{background:#15803D}
+.modal-cancel{
+  padding:13px;border-radius:12px;font-size:14px;font-weight:600;
+  background:none;color:var(--muted);border:2px solid var(--border);cursor:pointer;
+  font-family:'Plus Jakarta Sans',sans-serif;transition:all .15s;
+}
+.modal-cancel:hover{border-color:var(--ink);color:var(--ink)}
+
+@media(max-width:600px){
+  .start-card{padding:28px 22px}
+  .chips{grid-template-columns:1fr 1fr}
+  .start-title{font-size:26px}
+  .q-card{padding:22px 18px}
+  .res-card{padding:28px 20px}
+}
+
+</style>
+</head>
+<body>
+
+<!-- ══════════════ START ══════════════ -->
+<div id="ss" class="screen active">
+  <div class="start-card">
+    <div class="cohort-tag">AI Automation Track · Cohort 1</div>
+    <h1 class="start-title">NextGen Africa<br>Assessment Test</h1>
+    <p class="start-sub">Weeks 1–4 &nbsp;·&nbsp; Prompt Engineering, AI Workflows, Google Sheets &amp; Make.com</p>
+    <div class="chips">
+      <div class="chip"><div class="v" id="total-q-display">70</div><div class="l">Questions</div></div>
+      <div class="chip"><div class="v">75</div><div class="l">Minutes</div></div>
+      <div class="chip"><div class="v">50%</div><div class="l">Pass Mark</div></div>
+    </div>
+    <div class="field">
+      <label>Your Full Name</label>
+      <input type="text" id="sname" placeholder="e.g. Chidinma Okafor" maxlength="60"/>
+    </div>
+    <button class="btn-start" onclick="startTest()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      Begin Test
+    </button>
+    <p class="start-note">Choose ONE best answer per question &nbsp;·&nbsp; No penalty for wrong answers</p>
+  </div>
+</div>
+
+<!-- ══════════════ QUIZ ══════════════ -->
+<div id="qs" class="screen">
+  <div class="hdr">
+    <div class="logo">Next<em>Gen</em> Africa</div>
+    <div class="timer-pill" id="timer">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      75:00
+    </div>
+  </div>
+  <div class="prog-wrap"><div class="prog-bar" id="pbar" style="width:0%"></div></div>
+  <div class="quiz-body">
+    <div class="q-meta">
+      <span class="sec-tag" id="q-sec">Week 1</span>
+      <span class="q-num" id="q-num">Question 1 of 70</span>
+    </div>
+    <div class="q-card">
+      <div class="q-text" id="q-text"></div>
+      <div class="opts" id="q-opts"></div>
+    </div>
+    <div class="q-actions">
+      <button class="flag-btn" id="flagbtn" onclick="toggleFlag()">🚩 Flag question</button>
+    </div>
+    <div class="dots-wrap"><div class="dots" id="dots"></div></div>
+  </div>
+  <div class="quiz-nav">
+    <button class="nav-btn" id="pbtn" onclick="go(-1)">← Prev</button>
+    <button class="nav-btn submit" onclick="doSubmit()">Submit Test</button>
+    <button class="nav-btn dark" id="nbtn" onclick="go(1)">Next →</button>
+  </div>
+</div>
+
+<!-- ══════════════ RESULTS ══════════════ -->
+<div id="rs" class="screen">
+  <div class="res-card">
+    <div class="score-ring" id="ring">
+      <div class="pct" id="rpct">—</div>
+      <div class="lbl">Score</div>
+    </div>
+    <div class="res-name" id="rname"></div>
+    <div class="res-sub" id="rsub"></div>
+    <div class="res-grid">
+      <div class="res-stat"><div class="n" id="rcor">—</div><div class="l">Correct</div></div>
+      <div class="res-stat"><div class="n" id="rwrong">—</div><div class="l">Wrong / Skipped</div></div>
+      <div class="res-stat"><div class="n" id="rtime">—</div><div class="l">Time Used</div></div>
+      <div class="res-stat"><div class="n" id="rflags">—</div><div class="l">Flagged</div></div>
+    </div>
+    <div class="sec-breakdown"><h3>Section Breakdown</h3><div id="sbreak"></div></div>
+    <div class="res-btns">
+      <button class="btn-rev" onclick="showReview()">📋 Review All Answers &amp; Explanations</button>
+      <button class="btn-retake" onclick="retakeTest()">↺ Retake Test</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ REVIEW ══════════════ -->
+<div id="rev" class="screen">
+  <div class="rev-hdr">
+    <button class="back-btn" onclick="show('rs')">← Results</button>
+    <h2>Answer Review</h2>
+    <div class="rev-sc" id="rev-sc"></div>
+  </div>
+  <div class="rev-body">
+    <div class="filter-row">
+      <button class="ftab on" onclick="revFilter('all',this)">All Questions</button>
+      <button class="ftab" onclick="revFilter('wrong',this)">❌ Wrong / Skipped</button>
+      <button class="ftab" onclick="revFilter('correct',this)">✅ Correct Only</button>
+    </div>
+    <div id="rev-container"></div>
+  </div>
+</div>
+
+<!-- ══════════════ MODAL ══════════════ -->
+<div class="modal-overlay" id="modal">
+  <div class="modal-box">
+    <div class="modal-icon" id="modal-icon">📋</div>
+    <div class="modal-title" id="modal-title">Submit Test?</div>
+    <div class="modal-msg" id="modal-msg"></div>
+    <div class="modal-btns">
+      <button class="modal-confirm" id="modal-ok">Yes, Submit</button>
+      <button class="modal-cancel" onclick="closeModal()">Go Back</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+//  QUESTION BANK  (70 questions — DOCX + PDF combined)
+// ═══════════════════════════════════════════════════════════
+const BANK = [
+// ── WEEK 1: Talk to the Machine ──
+{s:"Week 1 — Talk to the Machine",q:"What does LLM stand for in the context of AI tools like ChatGPT and Claude?",o:["Large Logic Model","Language Learning Module","Large Language Model","Layered Learning Mechanism"],c:2,e:"LLM stands for Large Language Model — the technology powering AI tools like ChatGPT and Claude. It generates responses by predicting the most likely next word based on training data."},
+{s:"Week 1 — Talk to the Machine",q:"Which of the following best describes how a Large Language Model generates responses?",o:["It searches the internet in real time for answers","It predicts the next most likely token based on training data","It stores every answer in a database and retrieves them","It uses a decision tree built by programmers"],c:1,e:"LLMs work by predicting the next most likely token based on patterns learned from massive training data — not live internet searches or a fixed database."},
+{s:"Week 1 — Talk to the Machine",q:"According to the 4-part prompt framework taught in Week 1, which combination is correct?",o:["Role, Context, Task, Format","Role, Command, Tone, Format","Context, Task, Output, Length","Persona, Instruction, Example, Tone"],c:0,e:"The 4-part framework is Role, Context, Task, Format — covering who the AI should be, background info, what to do, and how to present results."},
+{s:"Week 1 — Talk to the Machine",q:"A student writes this prompt: 'Write something about marketing.' What is the PRIMARY problem with it?",o:["It is too formal","It lacks Role, Context, Task and Format","It does not mention a word count","It should be written in bullet points"],c:1,e:"This prompt has no structure — no role, no context, no specific task, and no format instruction. Vague prompts produce vague outputs."},
+{s:"Week 1 — Talk to the Machine",q:"What is the RISEN framework used for?",o:["Designing automation workflows","Structuring advanced, high-quality prompts","Organising a Google Sheets database","Evaluating AI-generated content for errors"],c:1,e:"RISEN stands for Role, Instructions, Steps, End goal, Narrowing — a structured approach to writing detailed, effective prompts that produce high-quality outputs."},
+{s:"Week 1 — Talk to the Machine",q:"Chain-of-Thought prompting is best described as:",o:["Asking AI to search multiple sources at once","Instructing AI to reason step by step before giving a final answer","Linking multiple AI tools together in a pipeline","Writing prompts in a numbered list format"],c:1,e:"Chain-of-Thought prompting instructs the AI to reason through a problem step by step, improving accuracy especially on complex or multi-part tasks."},
+{s:"Week 1 — Talk to the Machine",q:"Few-Shot prompting means:",o:["Giving AI very little context so it thinks creatively","Limiting the AI's response to a few sentences","Providing examples within the prompt to guide AI output","Using short prompts for faster responses"],c:2,e:"Few-Shot prompting provides the AI with examples of the desired output inside the prompt — teaching by demonstration rather than instruction alone."},
+{s:"Week 1 — Talk to the Machine",q:"Which statement about Claude vs ChatGPT is most accurate based on Week 1 content?",o:["Claude cannot do research tasks; ChatGPT can","They have different strengths and are suited for different use cases","ChatGPT is always better for business writing","They produce identical outputs on every prompt"],c:1,e:"Claude is made by Anthropic; ChatGPT is made by OpenAI. They have distinct design philosophies, strengths, and ideal use cases — knowing both makes you a better AI practitioner."},
+{s:"Week 1 — Talk to the Machine",q:"A student is building a reusable prompt library. What is the PRIMARY benefit of this?",o:["It reduces the need to learn how AI works","It allows consistent, professional outputs that can be reused across clients","It makes AI respond faster","It prevents AI from making ethical errors"],c:1,e:"A Prompt Library is a saved collection of proven prompts organised by use case — saving time and maintaining quality across client projects."},
+{s:"Week 1 — Talk to the Machine",q:"Why does cultural awareness matter when prompting AI for African business contexts?",o:["AI cannot understand African languages at all","AI may default to Western assumptions that don't apply to African markets","African businesses require shorter prompts","AI tools are blocked in some African countries"],c:1,e:"AI models are trained mostly on Western data and may miss African context, language nuance, and cultural relevance without specific prompting. Specifying African context significantly improves output quality."},
+{s:"Week 1 — Talk to the Machine",q:"Which of the following is an ETHICAL concern raised in Week 1?",o:["AI responses are always too long","Some tasks should not be automated because of potential harm or bias","Prompt libraries violate copyright","Claude cannot be used for business writing"],c:1,e:"Ethics in AI includes being thoughtful about which tasks should remain human — especially those involving sensitive decisions, vulnerable groups, or accountability."},
+{s:"Week 1 — Talk to the Machine",q:"A prompt that gives the AI a specific occupation or expertise to adopt is using which part of the 4-part framework?",o:["Format","Context","Role","Task"],c:2,e:"The Role component tells the AI what persona or expertise to adopt — e.g. 'You are a senior business consultant in Lagos.' This frames the tone, depth, and relevance of the output."},
+{s:"Week 1 — Talk to the Machine",q:"A student wants Claude to write a formal business proposal. Which prompt opening is most effective?",o:["'Hey Claude write a proposal'","'You are a senior business consultant in Lagos. Write a formal proposal for...'","'Proposal please'","'Can you maybe try to write something like a proposal?'"],c:1,e:"Assigning a clear role ('senior business consultant in Lagos') gives Claude context and authority, producing more relevant and professional output than a vague or casual request."},
+{s:"Week 1 — Talk to the Machine",q:"A well-written prompt for summarising a document should include which element to control output length?",o:["The file size of the document","A format instruction specifying length, e.g. 'Summarise in 5 bullet points'","The date the document was created","The number of pages in the document"],c:1,e:"The Format component of your prompt controls output structure and length — without it, AI may produce a response far longer or shorter than you need."},
+{s:"Week 1 — Talk to the Machine",q:"What is the most likely outcome of using a vague, unstructured prompt with an AI tool?",o:["The AI refuses to respond","The AI produces a generic, often irrelevant response that needs heavy editing","The AI automatically improves the prompt before responding","The AI charges extra for the unclear request"],c:1,e:"Poor prompts produce poor outputs. Without clear direction, the AI tries its best but results are generic and often need to be redone from scratch."},
+// ── WEEK 2: Make AI Work For You ──
+{s:"Week 2 — Make AI Work For You",q:"What is prompt chaining?",o:["Writing very long prompts in one go","Using the output of one prompt as the input for the next","Connecting two AI tools together via API","Saving prompts in a shared Google Doc"],c:1,e:"Prompt chaining uses each AI output as the next input — building complex, multi-step outputs that a single prompt could not produce effectively."},
+{s:"Week 2 — Make AI Work For You",q:"Why do single prompts have limits when building complex AI outputs?",o:["AI tools have character limits on every response","A single prompt cannot carry enough context, nuance and structure for multi-stage tasks","Single prompts cost more API credits","AI loses memory after one prompt"],c:1,e:"Complex tasks have multiple stages. A single prompt tries to do everything at once and produces shallow results — chaining breaks the task into focused, manageable steps."},
+{s:"Week 2 — Make AI Work For You",q:"A student wants to make Claude write in the exact voice of a specific African brand. What is the MOST effective technique?",o:["Ask Claude to 'write professionally'","Provide tone examples, brand language and audience details in the prompt","Use the RISEN framework without any examples","Switch to ChatGPT instead"],c:1,e:"Brand voice prompting involves feeding the AI examples of existing content and describing tone, personality, and audience — the AI then mimics that style effectively."},
+{s:"Week 2 — Make AI Work For You",q:"What is a Prompt Playbook?",o:["A document explaining what AI cannot do","An organised, branded collection of reusable prompt systems across categories","A step-by-step guide to setting up Make.com","A Google Sheet tracking AI response quality"],c:1,e:"A Prompt Playbook is a professional, sellable document containing organised, categorised prompts — a tangible AI product you can deliver to clients or use for your own business."},
+{s:"Week 2 — Make AI Work For You",q:"Which task best demonstrates the use of AI for research and data summarisation?",o:["Asking AI to design a logo","Pasting a government policy document and prompting AI to produce a 1-page business summary","Asking AI to schedule a calendar event","Using AI to send emails automatically"],c:1,e:"AI excels at summarising long documents. Pasting a policy document and prompting for a focused 1-page business summary is a high-value, practical use case."},
+{s:"Week 2 — Make AI Work For You",q:"What makes an AI output 'sellable' according to Week 2?",o:["It must be over 1,000 words","It must be generated by a specific AI tool","It must look polished, professional and tailored to the client's actual needs","It must include images and charts"],c:2,e:"Sellable AI output looks and feels professional — not like a raw AI draft. Formatting, accuracy, brand voice, and relevance to the client's business are what clients actually pay for."},
+{s:"Week 2 — Make AI Work For You",q:"A 5-step prompt chain for a blog post would typically look like:",o:["Keyword → Outline → Draft → Edit → Format","Title → Images → SEO → Publish → Promote","Research → Translate → Summarise → Rewrite → Delete","Format → Role → Task → Context → Output"],c:0,e:"A well-designed blog post chain follows a logical production sequence: start with a keyword/topic, build an outline, write a draft, edit for quality, then format for the target platform."},
+{s:"Week 2 — Make AI Work For You",q:"What is the difference between a prompt and a prompt SYSTEM?",o:["A prompt system uses more words","A prompt is a single instruction; a prompt system is an organised set of prompts working together for a specific business function","A prompt system is only used in n8n","There is no difference; the terms are interchangeable"],c:1,e:"A Prompt System is structured and scalable — multiple prompts working together to handle a full workflow, not just a single task."},
+{s:"Week 2 — Make AI Work For You",q:"During the AI Agency War Room, teams were assigned different African industries. What was the PRIMARY skill being tested?",o:["Speed of typing","Ability to generate business-relevant AI content under time pressure","Knowledge of coding languages","Understanding of Paystack APIs"],c:1,e:"The War Room exercise tests the ability to apply AI tools quickly to real African business contexts — the core practical skill of the entire track."},
+{s:"Week 2 — Make AI Work For You",q:"Which of the following is the BEST example of a complete AI Content Pack for a client?",o:["1 social media post and a logo","5 captions, 1 newsletter, 1 blog post, 1 FAQ document and a brand voice guide","A Google Sheets database with customer records","A VAPI voice assistant and a WhatsApp bot"],c:1,e:"A packaged AI content product has multiple deliverables, professional formatting, and clear business value — not just raw AI output."},
+{s:"Week 2 — Make AI Work For You",q:"A student packages their Prompt Playbook and sells it. This best represents:",o:["A freelancing mistake — prompts cannot be sold","An AI product — turning skill into a sellable deliverable","A violation of AI terms of service","An automation, not a content product"],c:1,e:"Packaging and selling a Prompt Playbook is a legitimate AI product — it transforms your expertise and time investment into a sellable, repeatable deliverable."},
+{s:"Week 2 — Make AI Work For You",q:"What does 'matching tone, voice and audience' mean when prompting AI for content?",o:["Making sure the font size is consistent","Ensuring AI writes in a style that suits the specific brand and its target customers","Using only formal English in every prompt","Asking AI to add emojis for engagement"],c:1,e:"Brand voice prompting ensures the AI output feels native to that business — right tone, right language, right audience. Without this, content sounds generic."},
+{s:"Week 2 — Make AI Work For You",q:"A student builds a 5-prompt chain to produce a full marketing campaign. Prompt 1 generates audience insights. Prompt 2 should do what?",o:["Generate the final invoice for the client","Build on the audience insights to create messaging angles and content ideas","Translate the insights to Igbo","Post directly to Instagram"],c:1,e:"In a well-designed chain, each prompt builds on the previous output. Prompt 2 takes audience insights and uses them to generate relevant messaging angles."},
+{s:"Week 2 — Make AI Work For You",q:"Why would an African business pay for an AI Content Pack from a NextGen Africa graduate?",o:["Because they cannot afford to hire a copywriter","Because it saves time, maintains consistent quality and delivers professional content they could not produce themselves","Because AI content is always free","Because Make.com requires it"],c:1,e:"Businesses pay for AI content services because the output is faster, cheaper, and more consistent than traditional content creation — especially at scale."},
+// ── WEEK 3: Data is Money ──
+{s:"Week 3 — Data is Money",q:"What is the key difference between a spreadsheet and a database?",o:["Databases use colours; spreadsheets do not","A spreadsheet is for display; a database is structured for storing, querying and relating data consistently","Databases can only be used by developers","Spreadsheets hold more data than databases"],c:1,e:"A database enforces structure, data types, and consistency — making it reliable for automation. Spreadsheets are flexible but can become messy without proper structure."},
+{s:"Week 3 — Data is Money",q:"Why is Google Sheets particularly important in the NextGen Africa automation stack?",o:["It replaces Make.com entirely","It acts as the central data layer that connects to and feeds all other automation tools","It is the only tool that can send WhatsApp messages","It stores audio and video files for automations"],c:1,e:"Google Sheets is the backbone of most small business automation systems — every tool reads from and writes to it, making it the single source of truth."},
+{s:"Week 3 — Data is Money",q:"What does data validation in Google Sheets do?",o:["Automatically emails data to clients","Restricts what type of data can be entered into a cell, preventing bad data from entering the system","Formats numbers as currency","Locks the spreadsheet so no one can edit it"],c:1,e:"Data validation enforces rules on cell inputs — e.g. only allowing specific values or date formats — keeping your database clean and reliable for automation."},
+{s:"Week 3 — Data is Money",q:"A student uses VLOOKUP in Google Sheets. What does this function do?",o:["Creates a chart from selected data","Searches for a value in one column and returns a corresponding value from another column","Locks a row from being edited","Sends an email when a cell changes"],c:1,e:"VLOOKUP (Vertical Lookup) searches a column for a match and retrieves a related value from a specified column — essential for cross-referencing data in a database."},
+{s:"Week 3 — Data is Money",q:"What is the purpose of a Google Form connected to Google Sheets?",o:["To design the visual layout of a spreadsheet","To automatically add form submission data as new rows in the Sheet — creating a live data entry system","To send automatic WhatsApp messages","To lock the Sheet from further editing after each submission"],c:1,e:"Google Forms feed directly into Sheets — every form submission becomes a new row, automating data collection without manual entry."},
+{s:"Week 3 — Data is Money",q:"What does the ARRAYFORMULA function allow you to do in Google Sheets?",o:["Create animated charts","Apply a formula to an entire column or range at once, without copying it row by row","Export the sheet as a PDF","Send the sheet to an email address"],c:1,e:"ARRAYFORMULA lets a single formula process an entire column or range — essential for efficient, scalable spreadsheet databases."},
+{s:"Week 3 — Data is Money",q:"What makes a Google Sheets dashboard 'professional' according to Week 3 standards?",o:["It uses as many colours as possible","It uses charts, conditional formatting, and visual summaries to make data easy to understand at a glance","It has more than 20 tabs","It is password protected"],c:1,e:"Professional dashboards use visual storytelling — the right charts, conditional formatting, and layout make data immediately useful to a decision-maker."},
+{s:"Week 3 — Data is Money",q:"What does conditional formatting in Google Sheets do?",o:["Formats cells based on whether a condition is true — e.g. turning overdue payments red automatically","Locks cells that meet certain conditions","Deletes rows that don't meet the condition","Exports matching rows to a new sheet"],c:0,e:"Conditional formatting automatically changes cell appearance based on rules — making key data (like overdue items or achieved targets) visually obvious without manual scanning."},
+{s:"Week 3 — Data is Money",q:"A pharmacy in Lagos tracks stock levels. Which formula automatically counts how many items have stock below 10?",o:["=VLOOKUP(10, A:B, 2)","=COUNTIF(B:B, \"<10\")","=ARRAYFORMULA(A:A)","=IF(B2<10, YES, NO)"],c:1,e:"COUNTIF counts cells that meet a condition — =COUNTIF(B:B, \"<10\") counts all stock values under 10 across the entire column."},
+{s:"Week 3 — Data is Money",q:"When setting up Google Sheets as a database for automation, why is consistent column naming important?",o:["It makes the sheet look colourful","Automation tools like Make.com and n8n reference column headers by name — inconsistent names break the connection","Google Sheets requires column names to be in capitals","Column names determine the file size"],c:1,e:"Automation tools map data using column headers. If headers change or are inconsistent, the integration breaks — consistent naming is non-negotiable."},
+{s:"Week 3 — Data is Money",q:"What does the COUNTIF function do?",o:["Adds values in a range that meet a condition","Counts the number of cells in a range that meet a specific condition","Looks up a value and returns a related result","Applies a formula to every row automatically"],c:1,e:"COUNTIF counts cells meeting a condition. Note: SUMIF adds values where a condition is met — students frequently confuse these two functions."},
+{s:"Week 3 — Data is Money",q:"What does the SUMIF function do?",o:["Counts cells matching a condition","Sums values in a range only where a corresponding condition is met","Validates data entered into a column","Combines two spreadsheets into one"],c:1,e:"SUMIF adds values where a condition is met — e.g. total sales from a specific region or product category only."},
+{s:"Week 3 — Data is Money",q:"Why is Google Sheets described as 'the backbone of most small business automation' in Week 3?",o:["It is the only tool that works offline","It is free, familiar, connects to almost every automation tool and can act as a lightweight database","It is more powerful than Airtable in every scenario","It automatically generates invoices without any setup"],c:1,e:"Google Sheets acts as the central data layer — every automation tool reads from and writes to it, making it the single source of truth for the whole stack."},
+{s:"Week 3 — Data is Money",q:"A student is given a messy spreadsheet with duplicates, missing values and inconsistent formatting. The FIRST step they should take is:",o:["Delete all rows with missing data immediately","Audit the data — understand its structure, identify problems and plan the cleanup before making changes","Add charts to visualise the mess","Connect it to Make.com and let automation fix it"],c:1,e:"Auditing before acting prevents accidental deletion of data that may actually be needed. Deleting rows immediately is the most dangerous first step."},
+{s:"Week 3 — Data is Money",q:"What is a nested formula in Google Sheets?",o:["A formula stored in a separate sheet and linked","A formula placed inside another formula to perform more complex, multi-condition logic","A formula that only works on numeric data","A formula that runs on a scheduled timer"],c:1,e:"Nested formulas combine multiple functions — e.g. IF(COUNTIF(...)) — enabling complex, multi-condition logic within a single cell."},
+{s:"Week 3 — Data is Money",q:"The Google Sheets API is important in automation because:",o:["It allows you to read and write Sheets data programmatically from other tools and workflows","It converts spreadsheets into PDFs automatically","It replaces the need for Google Forms","It gives Sheets access to the internet"],c:0,e:"The Sheets API enables other tools (n8n, Make.com, custom scripts) to read from and write to your spreadsheet automatically — essential for advanced automation."},
+{s:"Week 3 — Data is Money",q:"A dashboard built for a Lagos restaurant showing 3 months of performance data should ideally contain:",o:["Only raw numbers in a table","Visual charts, conditional formatting and summaries that allow quick decisions without reading raw data","A list of all customer names","A Google Form embedded in the sheet"],c:1,e:"Professional dashboards use visual storytelling — charts, colour coding, and summary metrics that help decision-makers act without needing to interpret raw data."},
+{s:"Week 3 — Data is Money",q:"What was the 'Data Doctor' weekend project designed to teach?",o:["How to connect Sheets to VAPI","How to apply real-world data organisation skills to actual businesses in the community","How to write JavaScript inside Sheets","How to build a WhatsApp bot triggered by Sheets"],c:1,e:"The Data Doctor project takes Week 3 skills and applies them directly to real businesses — bridging classroom theory and real-world client work."},
+{s:"Week 3 — Data is Money",q:"Which of the following is NOT a best practice when setting up Google Sheets as a database?",o:["Using consistent data types in each column","Naming columns clearly and professionally","Mixing different data types in the same column for flexibility","Using data validation to prevent bad entries"],c:2,e:"Mixing data types in one column — e.g., dates and text together — breaks formulas, sorting, and filtering. Always keep one data type per column."},
+{s:"Week 3 — Data is Money",q:"A business owner looks at your Sheets dashboard and immediately understands their sales performance without you explaining anything. This is the goal of:",o:["Nested formulas","Data validation rules","Effective dashboard design — making data tell a story visually","ARRAYFORMULA application"],c:2,e:"Professional dashboards use visual storytelling — the right charts, conditional formatting, and layout make data immediately useful to a decision-maker without explanation."},
+{s:"Week 3 — Data is Money",q:"A student builds a Google Form that feeds responses directly into a Google Sheet. What automation principle does this demonstrate?",o:["Webhook triggering","Automated data collection — removing manual data entry from the workflow","Iterator processing","API integration"],c:1,e:"A Google Form feeding into Sheets automates data collection — every submission becomes a new row automatically, eliminating manual data entry."},
+// ── MIXED: Weeks 1–3 Applied ──
+{s:"Weeks 1–3 — Applied Skills",q:"A student writes: 'Act as a senior marketing consultant in Lagos. I run a logistics company serving SMEs. Write me a 5-point email campaign strategy with subject lines.' Which parts of the 4-part framework are present?",o:["Role and Format only","Role, Context, Task and Format — all 4 are present","Context and Task only","Role and Task only"],c:1,e:"All 4 elements are present: Role (senior marketing consultant in Lagos), Context (logistics company serving SMEs), Task (5-point email campaign strategy), Format (with subject lines)."},
+{s:"Weeks 1–3 — Applied Skills",q:"A client says their business has 500 customer records they update manually every week. Which Week 3 concept DIRECTLY solves this problem?",o:["Conditional formatting","VLOOKUP formula","Google Form connected to Sheets for automated data entry","SUMIF formula"],c:2,e:"A Google Form feeding into Sheets automates data collection — no more manually updating 500 records every week."},
+{s:"Weeks 1–3 — Applied Skills",q:"Which combination of skills from Weeks 1–3 would allow a student to offer a bundled service worth ₦150,000+ to a single client?",o:["Prompt writing + data validation","AI content creation (Weeks 1–2) + Google Sheets database and dashboard system (Week 3)","VLOOKUP mastery + prompt chaining","Brand voice prompting + conditional formatting"],c:1,e:"Combining AI content creation skills with a Google Sheets BI system creates a high-value, comprehensive offer that covers two major business needs."},
+{s:"Weeks 1–3 — Applied Skills",q:"A student wants to charge ₦80,000 for an AI Content Pack. A skeptical client asks: 'Why can't I just use ChatGPT myself?' The BEST response draws on which Week 2 concept?",o:["Prompt chaining — the client doesn't know how to build a 5-step prompt chain","ARRAYFORMULA — the client doesn't understand Sheets","Data validation — the client's data is messy","Webhook integration — the client needs automation"],c:0,e:"The value is in the system — the multi-step prompt chain, brand voice calibration, and professional packaging that a non-specialist cannot easily replicate."},
+{s:"Weeks 1–3 — Applied Skills",q:"What makes Few-Shot prompting MORE effective than Zero-Shot prompting for producing brand-specific content?",o:["It uses fewer tokens so it's faster","Providing examples gives AI a pattern to match, producing more accurate, on-brand outputs","It works only on Claude, not ChatGPT","It removes the need for a Role in the prompt"],c:1,e:"Few-Shot works because examples set a concrete pattern. Zero-Shot relies only on instructions, which produces more generic output — especially for brand voice work."},
+{s:"Weeks 1–3 — Applied Skills",q:"A Google Sheets dashboard showing a restaurant's best-selling dish, worst-performing day and total monthly revenue — all at a glance — is an example of:",o:["Data validation","Business intelligence — turning raw data into decision-ready insights","Prompt chaining applied to Sheets","An iterator processing records"],c:1,e:"Business intelligence is about turning raw data into actionable insights. A well-designed dashboard makes key metrics immediately visible without any manual analysis."},
+{s:"Weeks 1–3 — Applied Skills",q:"Which of the following BEST demonstrates the concept of a 'Prompt System' rather than a single prompt?",o:["A 300-word prompt asking Claude to write a proposal","A set of 15 structured prompts across content, sales and customer service categories — organised and reusable","A RISEN-formatted prompt for a single task","A Few-Shot prompt with 3 examples"],c:1,e:"A Prompt System is an organised collection of connected prompts designed to handle a complete business workflow — not just one individual task."},
+{s:"Weeks 1–3 — Applied Skills",q:"A student's AI-generated blog post looks like it was written by a robot. The ROOT CAUSE is most likely:",o:["Claude is malfunctioning","The prompt lacked brand voice guidance, tone specification and audience context","The student used Few-Shot prompting incorrectly","Google Sheets was not connected to the workflow"],c:1,e:"Generic, robotic-sounding AI content is almost always a prompt problem — missing tone, voice, and audience direction produces generic outputs."},
+{s:"Weeks 1–3 — Applied Skills",q:"Which scenario represents the HIGHEST misuse of AI according to Week 1 ethics content?",o:["Using AI to draft a business proposal","Using AI to write a customer FAQ","Using AI to generate misleading content targeting vulnerable communities without disclosure","Using AI to summarise a long report"],c:2,e:"Using AI to generate misleading content targeting vulnerable people combines deception, potential financial harm, and lack of disclosure — the clearest ethics violation in Week 1."},
+{s:"Weeks 1–3 — Applied Skills",q:"A student completes Weeks 1–3 and can now offer AI content creation, prompt systems and a Google Sheets business intelligence system. What is the MOST accurate description of their market position?",o:["A beginner who needs more training before approaching clients","A specialist capable of delivering a bundled service worth ₦150,000+ to small African businesses","A developer who can build mobile applications","An automation engineer ready to deploy n8n workflows"],c:1,e:"After Weeks 1–3, a NextGen Africa student has three distinct, monetisable skills that combine into a high-value service package for African SMEs."},
+// ── WEEK 4: Make.com Fundamentals ──
+{s:"Week 4 — Make.com Fundamentals",q:"What is Make.com?",o:["An AI tool like ChatGPT","A no-code automation platform that connects apps and builds automated workflows","A Google Sheets plugin","A WhatsApp messaging service"],c:1,e:"Make.com is a visual no-code platform where you connect apps and build automated workflows — called scenarios — without writing any code."},
+{s:"Week 4 — Make.com Fundamentals",q:"In Make.com, what is a 'Scenario'?",o:["A user account on Make.com","An automated workflow made up of connected modules that run when triggered","A type of Google Form","A template for email design"],c:1,e:"A Scenario is the core unit of work in Make.com — a visual workflow of connected modules that automates a process from trigger to final action."},
+{s:"Week 4 — Make.com Fundamentals",q:"What is the Trigger-Action model in automation?",o:["A model where two people trigger each other's work","A model where a specific event (trigger) causes one or more automated responses (actions)","A pricing model for Make.com plans","A Google Sheets chart type"],c:1,e:"The Trigger-Action model is the foundation of all automation — something happens (trigger), and the system automatically does something in response (action)."},
+{s:"Week 4 — Make.com Fundamentals",q:"Which of these is an example of a Trigger in Make.com?",o:["Sending an email","Adding a row to Google Sheets","A new form submission being received","Generating a PDF document"],c:2,e:"A new form submission is an event that starts the workflow — making it a trigger. Sending emails and adding rows to Sheets are actions that happen after the trigger fires."},
+{s:"Week 4 — Make.com Fundamentals",q:"In Make.com, what is a Module?",o:["A paid add-on feature","An individual block representing an app or action within a scenario","A type of Google Sheets formula","A WhatsApp broadcast list"],c:1,e:"Modules are the building blocks of a Make.com scenario — each one represents a connected app and a specific action or trigger within that app."},
+{s:"Week 4 — Make.com Fundamentals",q:"A student builds this automation: Google Form submission → Add row to Sheets → Send welcome email. How many modules does this scenario have?",o:["1","2","3","4"],c:2,e:"Three modules: (1) Google Forms trigger, (2) Google Sheets — add row, (3) Gmail/Email — send welcome email. Each app action is one module."},
+{s:"Week 4 — Make.com Fundamentals",q:"What does 'data mapping' mean in Make.com?",o:["Drawing a diagram of your automation system","Connecting the output data from one module to the correct input field of the next module","Exporting a scenario to Google Sheets","Scheduling when a scenario runs"],c:1,e:"Data mapping ensures the right piece of data goes to the right place — e.g. mapping the 'Email' field from a form into the 'To' field of an email module."},
+{s:"Week 4 — Make.com Fundamentals",q:"What is the purpose of error handling in a Make.com scenario?",o:["To make the scenario run faster","To define what should happen when a module fails, preventing the entire automation from breaking silently","To add extra modules after the scenario ends","To delete failed records automatically"],c:1,e:"Error handling makes automations production-ready — instead of silently failing, the system takes a defined fallback action and notifies you of issues."},
+{s:"Week 4 — Make.com Fundamentals",q:"A Make.com scenario is set to run on a schedule every day at 8am. What type of trigger is this?",o:["Webhook trigger","Instant trigger","Scheduled (polling) trigger","Manual trigger"],c:2,e:"Scheduled triggers run the scenario at defined time intervals — daily, hourly, weekly — rather than in response to a live event."},
+{s:"Week 4 — Make.com Fundamentals",q:"What does it mean to 'test' a Make.com scenario?",o:["Paying for a premium Make.com plan","Running the scenario with real or sample data to verify each module works correctly before activating it","Sharing the scenario with a classmate for review","Deleting the scenario and rebuilding it"],c:1,e:"Testing a scenario runs it once so you can verify data flows correctly through each module and catch errors before the automation goes live."},
+{s:"Week 4 — Make.com Fundamentals",q:"A student builds an automation for a salon: when a booking form is submitted, the customer gets a WhatsApp confirmation and the owner gets a WhatsApp alert. What is the trigger?",o:["The WhatsApp message sent to the customer","The WhatsApp alert sent to the owner","The booking form submission","The Google Sheets row being added"],c:2,e:"The event that starts the automation is the form submission — everything else (WhatsApp messages, Sheets updates) are actions that follow the trigger."},
+{s:"Week 4 — Make.com Fundamentals",q:"Which of these is a real-world automation a Week 4 student could build and sell to a Lagos business?",o:["A self-driving car navigation system","A lead capture form that automatically emails the prospect and notifies the sales team on WhatsApp","A custom AI language model","A mobile app for Android"],c:1,e:"A form → email + WhatsApp notification automation is exactly what Week 4 students build — simple, practical, and genuinely valuable to small businesses."},
+{s:"Week 4 — Make.com Fundamentals",q:"What is the 5-question checklist an automation specialist runs through before building in Make.com?",o:["What's the client's budget, name, industry, location, and logo colour?","What is the trigger, what are the actions, what data is needed, what are the edge cases, and what happens on failure?","Which AI model, which country, which language, which currency, which timezone?","How many rows in Sheets, how many emails per day, how many WhatsApp messages, what time, what cost?"],c:1,e:"Before building, a specialist maps the trigger, all actions needed, data requirements, edge cases, and failure handling — this prevents costly rebuilds later."},
+{s:"Week 4 — Make.com Fundamentals",q:"In Make.com, what does 'activating' a scenario do?",o:["Deletes all test data from the scenario","Turns the scenario on so it runs automatically whenever the trigger condition is met","Sends the scenario to the client for approval","Locks the scenario so no further edits can be made"],c:1,e:"Activating a scenario switches it from draft/test mode to live — from this point, it runs automatically every time the trigger fires."}
+];
+
+// ═══════════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════════
+let QS=[], ANS=[], FLAGS=[], CUR=0, NAME="", TL=75*60, TI=null, ST=null, DONE=false;
+const L=['A','B','C','D'];
+
+// ═══════════════════════════════════════════════════════════
+//  UTILS
+// ═══════════════════════════════════════════════════════════
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+function fmt(s){const m=String(Math.floor(s/60)).padStart(2,'0'),sec=String(s%60).padStart(2,'0');return`${m}:${sec}`;}
+
+// ═══════════════════════════════════════════════════════════
+//  START
+// ═══════════════════════════════════════════════════════════
+function startTest(){
+  const ni=document.getElementById('sname');
+  if(!ni.value.trim()){ni.classList.add('err');ni.focus();return;}
+  ni.classList.remove('err');
+  NAME=ni.value.trim();
+  QS=shuffle(BANK);
+  ANS=new Array(QS.length).fill(null);
+  FLAGS=new Array(QS.length).fill(false);
+  CUR=0;TL=75*60;DONE=false;ST=Date.now();
+  document.getElementById('total-q-display').textContent=QS.length;
+  show('qs');
+  buildDots();
+  render();
+  startTimer();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  TIMER
+// ═══════════════════════════════════════════════════════════
+function startTimer(){
+  if(TI)clearInterval(TI);
+  TI=setInterval(()=>{
+    TL--;
+    const el=document.getElementById('timer');
+    el.childNodes[el.childNodes.length-1].nodeValue=' '+fmt(TL);
+    if(TL<=5*60)el.classList.add('warn');
+    if(TL<=0){clearInterval(TI);submitTest();}
+  },1000);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  RENDER
+// ═══════════════════════════════════════════════════════════
+function render(){
+  const q=QS[CUR],tot=QS.length;
+  document.getElementById('q-sec').textContent=q.s;
+  document.getElementById('q-num').textContent=`Question ${CUR+1} of ${tot}`;
+  document.getElementById('q-text').textContent=q.q;
+  // progress
+  const ans=ANS.filter(a=>a!==null).length;
+  document.getElementById('pbar').style.width=`${(ans/tot)*100}%`;
+  // options
+  const op=document.getElementById('q-opts');op.innerHTML='';
+  q.o.forEach((opt,i)=>{
+    const d=document.createElement('div');
+    d.className='opt'+(ANS[CUR]===i?' sel':'');
+    d.onclick=()=>pick(i);
+    d.innerHTML=`<div class="opt-ltr">${L[i]}</div><div class="opt-txt">${opt}</div>`;
+    op.appendChild(d);
+  });
+  // flag btn
+  const fb=document.getElementById('flagbtn');
+  fb.className='flag-btn'+(FLAGS[CUR]?' on':'');
+  fb.textContent=FLAGS[CUR]?'🚩 Flagged':'🚩 Flag question';
+  // nav
+  document.getElementById('pbtn').disabled=CUR===0;
+  document.getElementById('nbtn').disabled=CUR===tot-1;
+  updateDots();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  DOTS
+// ═══════════════════════════════════════════════════════════
+function buildDots(){
+  const c=document.getElementById('dots');c.innerHTML='';
+  QS.forEach((_,i)=>{
+    const d=document.createElement('div');
+    d.className='dot';d.title=`Q${i+1}`;
+    d.onclick=()=>{CUR=i;render();};
+    c.appendChild(d);
+  });
+}
+function updateDots(){
+  document.querySelectorAll('#dots .dot').forEach((d,i)=>{
+    d.className='dot';
+    if(FLAGS[i])d.classList.add('flg');
+    else if(ANS[i]!==null)d.classList.add('ans');
+    if(i===CUR)d.classList.add('cur');
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+//  PICK / NAV / FLAG
+// ═══════════════════════════════════════════════════════════
+function pick(i){ANS[CUR]=i;render();}
+function go(d){const n=CUR+d;if(n>=0&&n<QS.length){CUR=n;render();}}
+function toggleFlag(){FLAGS[CUR]=!FLAGS[CUR];render();}
+
+// ═══════════════════════════════════════════════════════════
+//  MODAL HELPERS
+// ═══════════════════════════════════════════════════════════
+function openModal(icon,title,msg,confirmLabel,onConfirm){
+  document.getElementById('modal-icon').textContent=icon;
+  document.getElementById('modal-title').textContent=title;
+  document.getElementById('modal-msg').textContent=msg;
+  const okBtn=document.getElementById('modal-ok');
+  okBtn.textContent=confirmLabel;
+  okBtn.onclick=()=>{closeModal();onConfirm();};
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+
+// ═══════════════════════════════════════════════════════════
+//  SUBMIT
+// ═══════════════════════════════════════════════════════════
+function doSubmit(){
+  submitTest();
+}
+function submitTest(){
+  if(DONE)return;DONE=true;
+  if(TI)clearInterval(TI);
+  const ts=Math.floor((Date.now()-ST)/1000);
+  const tm=Math.floor(ts/60),tsec=ts%60;
+  let correct=0;
+  QS.forEach((q,i)=>{if(ANS[i]===q.c)correct++;});
+  const tot=QS.length,pct=Math.round((correct/tot)*100),pass=pct>=50;
+  // sections
+  const secs={};
+  QS.forEach((q,i)=>{
+    if(!secs[q.s])secs[q.s]={c:0,t:0};
+    secs[q.s].t++;
+    if(ANS[i]===q.c)secs[q.s].c++;
+  });
+  // populate
+  const ring=document.getElementById('ring');
+  ring.className='score-ring '+(pass?'pass':'fail');
+  document.getElementById('rpct').textContent=pct+'%';
+  document.getElementById('rname').textContent=NAME;
+  document.getElementById('rsub').textContent=pass
+    ?`🎉 Congratulations! You passed with ${correct}/${tot} correct.`
+    :`You scored ${correct}/${tot} — ${pct}%. Keep practising!`;
+  document.getElementById('rcor').textContent=correct;
+  document.getElementById('rwrong').textContent=tot-correct;
+  document.getElementById('rtime').textContent=`${tm}m ${tsec}s`;
+  document.getElementById('rflags').textContent=FLAGS.filter(Boolean).length;
+  const sb=document.getElementById('sbreak');sb.innerHTML='';
+  Object.entries(secs).forEach(([name,d])=>{
+    const sp=Math.round((d.c/d.t)*100);
+    const short=name.split('—')[1]?.trim()||name;
+    sb.innerHTML+=`<div class="sec-row">
+      <div class="sec-name">${short}</div>
+      <div class="sec-bar-bg"><div class="sec-bar-fill" style="width:${sp}%;background:${sp>=50?'var(--green)':'var(--red)'}"></div></div>
+      <div class="sec-sc">${d.c}/${d.t}</div>
+    </div>`;
+  });
+  document.getElementById('rev-sc').textContent=`${correct}/${tot} · ${pct}%`;
+  show('rs');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  REVIEW
+// ═══════════════════════════════════════════════════════════
+function showReview(){buildRev('all');show('rev');}
+function revFilter(type,btn){
+  document.querySelectorAll('.ftab').forEach(t=>t.classList.remove('on'));
+  btn.classList.add('on');
+  buildRev(type);
+}
+function buildRev(filter){
+  const c=document.getElementById('rev-container');c.innerHTML='';
+  let curSec='',shown=0;
+  QS.forEach((q,i)=>{
+    const ua=ANS[i],ok=ua===q.c,skip=ua===null;
+    if(filter==='correct'&&!ok)return;
+    if(filter==='wrong'&&ok)return;
+    shown++;
+    if(q.s!==curSec){
+      curSec=q.s;
+      const dv=document.createElement('div');
+      dv.className='sec-div';dv.textContent=q.s;
+      c.appendChild(dv);
+    }
+    const st=skip?'skip':(ok?'ok':'bad'),si=skip?'—':(ok?'✓':'✗');
+    let opH='';
+    q.o.forEach((opt,oi)=>{
+      let cls='neutral';
+      if(oi===q.c)cls='ok';
+      else if(oi===ua&&!ok)cls='bad';
+      opH+=`<div class="ropt ${cls}"><span class="rl">${L[oi]}.</span><span>${opt}</span></div>`;
+    });
+    const card=document.createElement('div');
+    card.className='rev-q';
+    card.innerHTML=`
+      <div class="rev-q-top">
+        <div class="rstatus ${st}">${si}</div>
+        <div>
+          <div class="rev-q-meta">Q${i+1} &nbsp;·&nbsp; ${q.s}</div>
+          <div class="rev-q-txt">${q.q}</div>
+        </div>
+      </div>
+      <div class="rev-opts">${opH}</div>
+      <div class="rev-explain"><div class="exp-lbl">💡 Explanation</div>${q.e}</div>`;
+    c.appendChild(card);
+  });
+  if(!shown)c.innerHTML='<p style="text-align:center;color:var(--muted);padding:40px 0">No questions match this filter.</p>';
+}
+
+// ═══════════════════════════════════════════════════════════
+//  RETAKE
+// ═══════════════════════════════════════════════════════════
+function retakeTest(){
+  QS=shuffle(BANK);
+  ANS=new Array(QS.length).fill(null);
+  FLAGS=new Array(QS.length).fill(false);
+  CUR=0;TL=75*60;DONE=false;ST=Date.now();
+  show('qs');buildDots();render();startTimer();
+}
+</script>
+</body>
+</html>
